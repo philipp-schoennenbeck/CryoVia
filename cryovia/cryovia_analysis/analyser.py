@@ -773,6 +773,9 @@ class Analyser:
             
             if num_features == 1:
                 return np.expand_dims(labels,0)
+            if num_features == 0:
+                # empty layer: no membrane, but keep 3 dimensions so the layers can still be concatenated
+                return np.zeros((0, *layer.shape), dtype=labels.dtype)
             new_stack = []
             for label_counter in range(1,num_features + 1):
                 label_image = (labels == label_counter) * 1
