@@ -565,7 +565,7 @@ class TrainModelWorker(QObject):
                         return
                     
                     if self.config.max_batch_size <= current_batch_size:
-                        working_batch_size = self.config.max_batch_size
+                        # keep the largest size that passed; max_batch_size itself may have failed
                         break
                 
                 gc.collect()
