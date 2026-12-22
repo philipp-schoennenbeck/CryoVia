@@ -75,10 +75,24 @@ Make sure you have ```python 3.9``` installed.
 
 ```echo 'export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CONDA_PREFIX/lib/:$CUDNN_PATH/lib' >> $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh```
 
+Training uses XLA, which needs ```ptxas``` and ```libdevice```. If no CUDA toolkit is installed system-wide (e.g. on many clusters), install them and point XLA to them:
+
+```python3 -m pip install nvidia-cuda-nvcc-cu11==11.8.89```
+
+```echo 'NVCC_DIR=$(dirname $(python -c "import nvidia.cuda_nvcc;print(nvidia.cuda_nvcc.__file__)"))' >> $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh```
+
+```echo 'export XLA_FLAGS=--xla_gpu_cuda_data_dir=$NVCC_DIR' >> $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh```
+
+```echo 'export PATH=$NVCC_DIR/bin:$PATH' >> $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh```
+
 ```source $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh```
 
 ### Verifying tensorflow install
 ```python3 -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"```
+
+Verify that training works as well (otherwise training in CryoVia stops right after "TRAINING" without an error message):
+
+```python3 -c "import numpy as np, tensorflow as tf; m = tf.keras.Sequential([tf.keras.layers.Dense(1)]); m.compile('adam', 'mse'); m.fit(np.zeros((8, 4)), np.zeros((8, 1)), verbose=0); print('training OK')"```
 
 ### Installing CryoVia
 ```cd CryoVia```
