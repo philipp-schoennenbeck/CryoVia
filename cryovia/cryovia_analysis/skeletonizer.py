@@ -431,15 +431,24 @@ def find_skeleton(label_image, shape, conv_data_disk, func, kwargs, ps,get_conv_
 
 
     sg.find_cycles(5, 1)
+    path = None
     if len(sg.cycles)==0:
         sg.find_paths(5, 1)
-        path = sg.paths[0]
+        if len(sg.paths) > 0:
+            path = sg.paths[0]
+        elif len(sg.too_short_cycles) > 0:
+            path = sg.too_short_cycles[0]
     else:
         path = sg.cycles[0]
-    sk = path.get_points()
 
-    cropped_data = np.pad(cropped_data,5,constant_values=np.min(cropped_data))
-    skeleton = predictMiddleFrangi(label_vesicle, ridge_map, cropped_data, sk,label_skeleton=label_skeleton, name=name)
+    if path is None:
+        # nothing to trace (e.g. a tiny speck): keep the plain skeleton, as when predictMiddleFrangi fails
+        skeleton = None
+    else:
+        sk = path.get_points()
+
+        cropped_data = np.pad(cropped_data,5,constant_values=np.min(cropped_data))
+        skeleton = predictMiddleFrangi(label_vesicle, ridge_map, cropped_data, sk,label_skeleton=label_skeleton, name=name)
 
     worked = skeleton is not None
     
